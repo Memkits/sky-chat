@@ -27,7 +27,7 @@ _TODO_
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use the formal Calcit/procs **0.53.0** pair with `caps --ci --strict`,
+Use the formal Calcit/procs **0.58.2** pair with `caps --ci --strict`,
 `yarn install --immutable` and `caps verify --toolchain`. Only `calcit.cirru`
 and `deps.cirru` are canonical; CI rejects retired `compact.cirru` and
 `package.cirru`. The unused Markdown module was removed; message rendering,
