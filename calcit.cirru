@@ -65,7 +65,12 @@
                   :border-bottom $ str "|1px solid " $ hsl 0 0 90
               span $ {}
               span
-                {} $ :on-click $ fn (event dispatch!) (request-fullscreen!)
+                {} $ :on-click $ fn (event dispatch!)
+                  hint-fn $ Fn respo.schema/RespoEvent
+                    Fn app.schema/Op (-> Unit) (:features :io :state)
+                    -> Unit
+                    :features :js-ffi
+                  request-fullscreen!
                 <> "|Sky Chat" $ {} $ :font-family ui/font-fancy
               span $ {}
           :examples $ []
