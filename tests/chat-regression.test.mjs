@@ -70,7 +70,7 @@ test("real Enter callback sends a typed message, clears input and schedules scro
     callbacks[0](event({ type: t.keydown, key: "Enter" }), (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
     assert.equal(operations.length, 2);
     const sent = operations.reduce((state, operation) => updater(state, operation, "fixture", 0), before);
-    const message = c.option_$o_unwrap(c.first(read(sent, "messages")));
+    const message = read(sent, "messages")[0];
     assert.ok(c.struct_$q_(message));
     assert.equal(read(message, "message"), "你好 fixture");
     assert.equal(read(message, "token"), read(store, "token"));
@@ -96,7 +96,7 @@ test("actual send click focuses the textarea and retains single Enum operations"
     callbacks[1](null, (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
     assert.equal(operations.length, 2);
     const next = operations.reduce((state, operation) => updater(state, operation, "fixture", 0), before);
-    assert.equal(read(c.option_$o_unwrap(c.first(read(next, "messages"))), "message"), "Click message");
+    assert.equal(read(read(next, "messages")[0], "message"), "Click message");
     assert.deepEqual(calls, ["focus", 100]);
   } finally {
     globalThis.setTimeout = timer;
@@ -132,7 +132,7 @@ test("rename preserves prior messages and colors/rendering remain deterministic"
   const next = updater(renamed, op("message", "Hello"), "fixture2", 0);
   const message = read(next, "messages")[0];
   assert.equal(read(message, "token"), "Fixture author");
-  assert.equal(c._$n_list_$o_count(read(store, "messages")), 0);
+  assert.equal(read(store, "messages").length, 0);
   assert.equal(app.generate_color("同一个 token"), app.generate_color("同一个 token"));
   assert.ok(make_string(app.comp_messages(read(next, "messages"))).length > 100);
 });
