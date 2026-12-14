@@ -146,7 +146,11 @@
                       :background-color $ generate-color name
                       :border-radius |4px
                     :on-click $ fn (event dispatch!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn app.schema/Op $ -> Unit
+                        -> Unit
                       dispatch! $ app.schema/Op :rename $ str (random)
+                      , &unit
                 space-x 8
                 div
                   {} $ :style ui/expand
@@ -193,7 +197,9 @@
           :schema $ quote $ Fn respo.schema/RespoEvent (-> String)
         'generate-color $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn generate-color (name)
-            decode-map-as (gen-color name) 'String
+            let
+                color-fn $ js-cast gen-color $ Fn String (-> String) (:features :js-ffi)
+              color-fn name
           :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'pad9 $ %{} 'CodeEntry (:doc |)
@@ -319,7 +325,7 @@
           :code $ quote $ defn persist-storage! ()
             storage-set!
               .unwrap $ get config/site :storage-key
-              format-cirru-edn $ &struct:to-map $ @*reel :store
+              format-cirru-edn $ @*reel :store
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
@@ -329,8 +335,12 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel previous) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-str! |ok~ |Ok
+              let
+                  hud-val! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
+                hud-val! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -434,14 +444,29 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
-      :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+      :defs $ {}
+        'update-state-node $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn update-state-node (states cursor data)
+            match (.first cursor)
+              (:none) (.assoc states :data data)
+              (:some key)
+                let
+                    child $ match (.get states key)
+                      (:some existing)
+                        match existing
+                          (Map m) m
+                          _ $ assert-type ({}) (Map respo.schema/CoordKey app.schema/StateNode)
+                      (:none)
+                        assert-type ({}) (Map respo.schema/CoordKey app.schema/StateNode)
+                  .assoc states key $ update-state-node child (.rest cursor) data
+          :examples $ []
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateNode) (List respo.schema/CoordKey) app.schema/StateNode
+            -> $ Map respo.schema/CoordKey app.schema/StateNode
+        'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor data)
-                assoc store :states $ decode-map-as
-                  assoc-in (store :states) (conj cursor :data) data
-                  Map respo.schema/CoordKey app.schema/StateNode
+                assoc store :states $ update-state-node (store :states) cursor data
               (:hydrate-storage data) data
               (:message message)
                 assoc store :messages $ conj (store :messages)

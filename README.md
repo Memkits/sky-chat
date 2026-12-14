@@ -8,7 +8,7 @@ Demo http://r.tiye.me/Memkits/sky-chat/ .
 
 ### 本轮使用者影响
 
-配对使用正式 Calcit / procs 0.61.0、Respo 0.20.7、Reel 0.11.18、UI 0.16.12 和 JS-FFI 0.2.34。升级后重新安装依赖、重启开发服务并刷新。
+配对使用正式 Calcit / procs 0.62.0、Respo 0.20.14、Reel 0.11.23、UI 0.16.17 和 JS-FFI 0.2.45。升级后重新安装依赖、重启开发服务并刷新。
 聊天字符算法、示例消息、Store/Message/InputData/Op、存储 key、HUD 和部署路径保持。
 UI 升级可能带来样式差异，不承诺逐像素相同；启动不恢复存档、Enter 默认换行的既有行为不改。
 
@@ -17,7 +17,7 @@ UI 升级可能带来样式差异，不承诺逐像素相同；启动不恢复�
 原九项测试和断言保留，合成事件现在使用 Respo 的实际事件适配器；不新增强转、质量预算、
 防御测试框架、重复 COS 校验或 concurrently。既有开放状态与 FFI 边界不伪装零债务。
 
-全屏按钮回调使用明确的事件和派发类型；完整 Calcit 0.62 迁移仍需等待旧 Respo 依赖适配。输入和键盘事件使用 `RespoEvent`，状态路径使用 `CoordKey`。正式 Reel 0.11.0 的面板和键盘通过具名 `Control` 回调，内部与应用 `Op` 组成 union。旧匿名调试事件随 Reel 0.11.0 退役。
+全屏按钮与消息头像点击回调均使用明确的事件和派发类型，已完成 Calcit 0.62.0 正式迁移。输入和键盘事件使用 `RespoEvent`，状态路径使用 `CoordKey`。正式 Reel 0.11.0 的面板和键盘通过具名 `Control` 回调，内部与应用 `Op` 组成 union。旧匿名调试事件随 Reel 0.11.0 退役。
 
 ### Usages
 
@@ -27,7 +27,7 @@ _TODO_
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use the formal Calcit/procs **0.61.0** pair with `caps --ci --strict`,
+Use the formal Calcit/procs **0.62.0** pair with `caps --ci --strict`,
 `yarn install --immutable` and `caps verify --toolchain`. Only `calcit.cirru`
 and `deps.cirru` are canonical; CI rejects retired `compact.cirru` and
 `package.cirru`. The unused Markdown module was removed; message rendering,
