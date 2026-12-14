@@ -28,7 +28,7 @@ function handlers(node, kind, found = []) {
     if (c.option_$o_some_$q_(handler)) found.push(c.option_$o_unwrap(handler));
   }
   const children = c.get(node, t.children);
-  if (c.option_$o_some_$q_(children)) for (const pair of c.option_$o_unwrap(children).toArray()) handlers(child_pair_value(pair), kind, found);
+  if (c.option_$o_some_$q_(children)) for (const pair of Array.from(c.option_$o_unwrap(children))) handlers(child_pair_value(pair), kind, found);
   return found;
 }
 test("actual initial typed Store renders the chat and empty input", () => {
@@ -130,7 +130,7 @@ test("blank Enter and non-Enter keys do not dispatch messages", () => {
 test("rename preserves prior messages and colors/rendering remain deterministic", () => {
   const renamed = updater(store, op("rename", "Fixture author"), "fixture", 0);
   const next = updater(renamed, op("message", "Hello"), "fixture2", 0);
-  const message = read(next, "messages").toArray()[0];
+  const message = read(next, "messages")[0];
   assert.equal(read(message, "token"), "Fixture author");
   assert.equal(c._$n_list_$o_count(read(store, "messages")), 0);
   assert.equal(app.generate_color("同一个 token"), app.generate_color("同一个 token"));
@@ -162,7 +162,7 @@ test("real main persistence preserves the original workflow key and typed messag
     assert.equal(writes[0][0], "workflow");
     const saved = c.parse_cirru_edn(writes[0][1]);
     assert.equal(read(saved, "token"), "Saved token");
-    const message = read(saved, "messages").toArray()[0];
+    const message = read(saved, "messages")[0];
     assert.equal(read(message, "message"), "Saved message");
     assert.equal(read(message, "token"), "Saved token");
   } finally {
