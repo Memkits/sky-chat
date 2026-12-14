@@ -130,7 +130,7 @@ test("blank Enter and non-Enter keys do not dispatch messages", () => {
 test("rename preserves prior messages and colors/rendering remain deterministic", () => {
   const renamed = updater(store, op("rename", "Fixture author"), "fixture", 0);
   const next = updater(renamed, op("message", "Hello"), "fixture2", 0);
-  const message = c.option_$o_unwrap(c.first(read(next, "messages")));
+  const message = read(next, "messages").toArray()[0];
   assert.equal(read(message, "token"), "Fixture author");
   assert.equal(c._$n_list_$o_count(read(store, "messages")), 0);
   assert.equal(app.generate_color("同一个 token"), app.generate_color("同一个 token"));
@@ -162,7 +162,7 @@ test("real main persistence preserves the original workflow key and typed messag
     assert.equal(writes[0][0], "workflow");
     const saved = c.parse_cirru_edn(writes[0][1]);
     assert.equal(read(saved, "token"), "Saved token");
-    const message = c.option_$o_unwrap(c.first(read(saved, "messages")));
+    const message = read(saved, "messages").toArray()[0];
     assert.equal(read(message, "message"), "Saved message");
     assert.equal(read(message, "token"), "Saved token");
   } finally {
