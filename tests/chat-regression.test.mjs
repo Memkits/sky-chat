@@ -51,7 +51,7 @@ test("actual Respo input callback emits one nominal states Enum and re-renders",
   callbacks[0](event({ type: t.input, value: "Typed input" }), (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
   assert.equal(operations.length, 1);
   const next = updater(store, operations[0], "fixture", 0);
-  assert.ok(c.struct_$q_(next));
+  assert.equal(next.__struct, "app.schema/Store");
   assert.equal(read(next, "token"), read(store, "token"));
   assert.equal(read(read(read(read(next, "states"), "input"), "data"), "content"), "Typed input");
   assert.ok(make_string(renderChat(next)).includes("Typed input"));
@@ -71,7 +71,7 @@ test("real Enter callback sends a typed message, clears input and schedules scro
     assert.equal(operations.length, 2);
     const sent = operations.reduce((state, operation) => updater(state, operation, "fixture", 0), before);
     const message = read(sent, "messages")[0];
-    assert.ok(c.struct_$q_(message));
+    assert.equal(message.__struct, "app.schema/Message");
     assert.equal(read(message, "message"), "你好 fixture");
     assert.equal(read(message, "token"), read(store, "token"));
     assert.equal(read(read(read(read(sent, "states"), "input"), "data"), "content"), "");
