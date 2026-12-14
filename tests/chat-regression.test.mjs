@@ -28,7 +28,7 @@ function handlers(node, kind, found = []) {
     if (c.option_$o_some_$q_(handler)) found.push(c.option_$o_unwrap(handler));
   }
   const children = c.get(node, t.children);
-  if (c.option_$o_some_$q_(children)) for (const pair of c.option_$o_unwrap(children).toArray()) handlers(child_pair_value(pair), kind, found);
+  if (c.option_$o_some_$q_(children)) for (const pair of Array.from(c.option_$o_unwrap(children))) handlers(child_pair_value(pair), kind, found);
   return found;
 }
 test("actual initial typed Store renders the chat and empty input", () => {
@@ -51,7 +51,7 @@ test("actual Respo input callback emits one nominal states Enum and re-renders",
   callbacks[0](event({ type: t.input, value: "Typed input" }), (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
   assert.equal(operations.length, 1);
   const next = updater(store, operations[0], "fixture", 0);
-  assert.ok(c.struct_$q_(next));
+  assert.equal(next.__struct, "app.schema/Store");
   assert.equal(read(next, "token"), read(store, "token"));
   assert.equal(read(read(read(read(next, "states"), "input"), "data"), "content"), "Typed input");
   assert.ok(make_string(renderChat(next)).includes("Typed input"));
@@ -70,8 +70,8 @@ test("real Enter callback sends a typed message, clears input and schedules scro
     callbacks[0](event({ type: t.keydown, key: "Enter" }), (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
     assert.equal(operations.length, 2);
     const sent = operations.reduce((state, operation) => updater(state, operation, "fixture", 0), before);
-    const message = c.option_$o_unwrap(c.first(read(sent, "messages")));
-    assert.ok(c.struct_$q_(message));
+    const message = read(sent, "messages")[0];
+    assert.equal(message.__struct, "app.schema/Message");
     assert.equal(read(message, "message"), "你好 fixture");
     assert.equal(read(message, "token"), read(store, "token"));
     assert.equal(read(read(read(read(sent, "states"), "input"), "data"), "content"), "");
@@ -96,7 +96,7 @@ test("actual send click focuses the textarea and retains single Enum operations"
     callbacks[1](null, (...args) => { assert.equal(args.length, 1); operations.push(args[0]); });
     assert.equal(operations.length, 2);
     const next = operations.reduce((state, operation) => updater(state, operation, "fixture", 0), before);
-    assert.equal(read(c.option_$o_unwrap(c.first(read(next, "messages"))), "message"), "Click message");
+    assert.equal(read(read(next, "messages")[0], "message"), "Click message");
     assert.deepEqual(calls, ["focus", 100]);
   } finally {
     globalThis.setTimeout = timer;
@@ -130,9 +130,9 @@ test("blank Enter and non-Enter keys do not dispatch messages", () => {
 test("rename preserves prior messages and colors/rendering remain deterministic", () => {
   const renamed = updater(store, op("rename", "Fixture author"), "fixture", 0);
   const next = updater(renamed, op("message", "Hello"), "fixture2", 0);
-  const message = c.option_$o_unwrap(c.first(read(next, "messages")));
+  const message = read(next, "messages")[0];
   assert.equal(read(message, "token"), "Fixture author");
-  assert.equal(c._$n_list_$o_count(read(store, "messages")), 0);
+  assert.equal(read(store, "messages").length, 0);
   assert.equal(app.generate_color("同一个 token"), app.generate_color("同一个 token"));
   assert.ok(make_string(app.comp_messages(read(next, "messages"))).length > 100);
 });
@@ -162,7 +162,7 @@ test("real main persistence preserves the original workflow key and typed messag
     assert.equal(writes[0][0], "workflow");
     const saved = c.parse_cirru_edn(writes[0][1]);
     assert.equal(read(saved, "token"), "Saved token");
-    const message = c.option_$o_unwrap(c.first(read(saved, "messages")));
+    const message = read(saved, "messages")[0];
     assert.equal(read(message, "message"), "Saved message");
     assert.equal(read(message, "token"), "Saved token");
   } finally {
