@@ -53,7 +53,7 @@
                   , None
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-header $ %{} 'CodeEntry (:doc |)
@@ -66,7 +66,7 @@
               span $ {}
               span
                 {} $ :on-click $ fn (event dispatch!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op (-> Unit) (:features :io :state)
                     -> Unit
                     :features :js-ffi
@@ -91,14 +91,14 @@
                 textarea $ {} (:value content) (:placeholder |Message...)
                   :style $ .merge ui/textarea ui/expand $ {} (:height |40px) (:line-height |24px) (:border |none)
                   :on-input $ fn (event dispatch!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     dispatch! $ app.schema/Op :states cursor $ app.schema/InputData :content (event-value event)
                     , &unit
                   :autofocus true
                   :on-keydown $ fn (event dispatch!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     when
@@ -118,7 +118,7 @@
                     :border-radius |50%
                     :cursor |pointer
                   :on-click $ fn (event dispatch!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     when
@@ -146,7 +146,7 @@
                       :background-color $ generate-color name
                       :border-radius |4px
                     :on-click $ fn (event dispatch!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                       dispatch! $ app.schema/Op :rename $ str (random)
@@ -170,7 +170,6 @@
               keyed->
                 {} $ :id |message-area
                 map-indexed messages $ fn (idx message)
-                  hint-fn $ Fn Number app.schema/Message $ -> respo.schema/ChildPair
                   keyed-component idx $ comp-message message
               space-x 0
           :examples $ []
@@ -181,7 +180,6 @@
               {} $ :style $ {} (:width |100%) (:word-break |break-all) (:line-height |16px)
               map-indexed (split text |)
                 fn (idx char)
-                  hint-fn $ Fn Number String $ -> respo.schema/ChildPair
                   keyed-component idx $ comp-char $ get-char-code char
           :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component)
@@ -275,6 +273,10 @@
         :code $ quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
+        '*mounted? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defref *mounted? false
+          :examples $ []
+          :schema $ quote $ Ref Bool
         '*reel $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *reel (typed/new-reel app.schema/store)
           :examples $ []
@@ -291,14 +293,15 @@
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!) (shared/now-ms)
+            when @*mounted? $ render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
+            reset! *mounted? true
             render-app!
-            add-watch! *reel :changes $ fn (reel previous) (render-app!)
             listen-devtools! |a on-control!
             set-before-unload! $ fn (event)
               (fn () (persist-storage!))
@@ -320,7 +323,7 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (dispatch-resolved! control)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :js-ffi :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             storage-set!
@@ -332,9 +335,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel previous) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
+                render-app!
                 let
                     hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-str! |ok~ |Ok
