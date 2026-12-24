@@ -6,6 +6,8 @@ Sky Chat
 
 Demo http://r.tiye.me/Memkits/sky-chat/ .
 
+Browse `calcit.cirru` source online: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/sky-chat" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>.
+
 ### 本轮使用者影响
 
 配对使用正式 Calcit / procs 0.62.0、Respo 0.20.14、Reel 0.11.23、UI 0.16.17 和 JS-FFI 0.2.45。升级后重新安装依赖、重启开发服务并刷新。
